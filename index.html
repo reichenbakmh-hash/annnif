@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#fbf6ee">
+<meta name="robots" content="noindex">
+<title>Pour Laya</title>
+<style>
+:root{--bg:#fbf6ee;--ink:#3a1418;--red:#7a1620;--soft:#e9d9d0;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;overscroll-behavior:none;touch-action:manipulation}
+body{overflow:hidden;-webkit-user-select:none;user-select:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(var(--sat) + 16px) 20px calc(var(--sab) + 16px);text-align:center;opacity:0;transition:opacity .5s}
+.screen.on{display:flex}.screen.vis{opacity:1}
+img{display:block;max-width:100%;pointer-events:none}
+h1{font-size:1.5rem;margin:0;font-weight:700}
+p{margin:0;opacity:.7;font-size:.95rem;line-height:1.4}
+.btn{appearance:none;border:2px solid var(--red);background:var(--red);color:#fff;font:inherit;font-weight:600;padding:13px 28px;border-radius:999px}
+.btn.ghost{background:transparent;color:var(--red)}
+.btn:active{transform:scale(.96)}
+.hide{visibility:hidden}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* gate */
+#scan{position:relative;width:132px;height:132px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center;touch-action:none}
+#scan svg.fp{width:64px;height:64px;stroke:var(--red);fill:none;stroke-width:2;stroke-linecap:round}
+#ring{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);transform:rotate(-90deg)}
+#ring circle{fill:none;stroke:var(--red);stroke-width:4;stroke-dasharray:408;stroke-dashoffset:408;stroke-linecap:round}
+#scan.ok{background:var(--red)}#scan.ok svg.fp{stroke:#fff}
+/* envelope */
+#env{width:min(80vw,380px);animation:knock 1.6s ease-in-out infinite}
+#env.open{animation:pop .5s ease both}
+@keyframes knock{0%,60%,100%{transform:rotate(0)}66%{transform:rotate(-4deg)}72%{transform:rotate(3deg)}78%{transform:rotate(-3deg)}84%{transform:rotate(0)}}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+#card{max-height:68dvh;border-radius:14px;box-shadow:0 10px 30px rgba(58,20,24,.15)}
+/* ticket */
+.stage{position:relative;height:56dvh;width:min(86vw,380px);display:grid;place-items:center}
+.stage img{position:absolute;max-height:100%;max-width:100%;transition:transform .5s,opacity .4s}
+#blank{animation:float 2.2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(1deg)}}
+#coupon{opacity:0;transform:translateY(40px) scale(.9);border-radius:6px}
+#coupon.in{opacity:1;transform:none}
+/* meter */
+#meter{width:min(78vw,320px);height:28px;border:2px solid var(--red);border-radius:999px;overflow:hidden;background:#fff}
+#fill{height:100%;width:0;background:var(--red)}
+#meter.shake{animation:shake .12s linear infinite}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#mbtn{width:150px;height:150px;border-radius:50%;border:2px solid var(--red);background:#fff;color:var(--red);font:inherit;font-weight:700;touch-action:none}
+#mbtn:active,#mbtn.held{background:var(--red);color:#fff}
+.res{max-height:62dvh}
+/* flower */
+#bud{width:150px;height:150px;border:0;background:none;padding:0;animation:float 2.2s ease-in-out infinite}
+/* puzzle */
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(88vw,380px);aspect-ratio:1;background:var(--ink);padding:3px;border-radius:10px}
+.tile{background-image:url(assets/14.jpg);background-size:300% 300%;border-radius:4px;touch-action:manipulation}
+.tile.sel{outline:4px solid var(--red);outline-offset:-4px;filter:brightness(.9)}
+#grid.done{gap:0;padding:0}#grid.done .tile{border-radius:0}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+</head>
+<body>
+
+<section class="screen" id="s-gate">
+  <h1>Salut, c'est bien Laya ?</h1>
+  <p>Pose ton doigt et garde-le appuyé</p>
+  <div id="scan">
+    <svg id="ring" viewBox="0 0 140 140"><circle cx="70" cy="70" r="65"/></svg>
+    <svg class="fp" viewBox="0 0 64 64"><path d="M14 26c3-9 10-14 18-14s15 5 18 14"/><path d="M10 38c0-3 .5-6 1.5-9"/><path d="M20 52c-2-5-3-9-3-14 0-8 6-14 15-14s15 6 15 14c0 3-1 6-2 8"/><path d="M26 56c-2-4-3-8-3-12 0-5 4-9 9-9s9 4 9 9c0 4 0 7-1 10"/><path d="M32 44c0 5 1 9 3 13"/><path d="M52 40c0 6-1 11-3 16"/></svg>
+  </div>
+  <p id="gmsg">&nbsp;</p>
+</section>
+
+<section class="screen" id="s-env">
+  <img id="env" src="assets/01.jpg" alt="">
+  <p id="envmsg">Quelqu'un a laissé quelque chose pour toi. Ouvre.</p>
+</section>
+
+<section class="screen" id="s-card">
+  <img id="card" src="assets/03.jpg" alt="">
+  <button class="btn hide" id="cardNext">Il y a autre chose</button>
+</section>
+
+<section class="screen" id="s-ticket">
+  <h1>Tire un ticket</h1>
+  <div class="stage" id="tstage">
+    <img id="blank" src="assets/04.jpg" alt="">
+    <img id="coupon" alt="">
+  </div>
+  <div class="row hide" id="trow">
+    <button class="btn ghost" id="again">Un autre</button>
+    <button class="btn" id="tNext">Suite</button>
+  </div>
+</section>
+
+<section class="screen" id="s-cute">
+  <h1 id="ctitle">Mesure de mignonitude</h1>
+  <div id="cplay" style="display:flex;flex-direction:column;align-items:center;gap:22px">
+    <div id="meter"><div id="fill"></div></div>
+    <button id="mbtn">Appuie<br>et tiens</button>
+    <p id="cmsg">&nbsp;</p>
+  </div>
+  <img class="res" id="r1" alt="" style="display:none">
+  <img class="res" id="r2" alt="" style="display:none">
+  <button class="btn hide" id="cNext">Suite</button>
+</section>
+
+<section class="screen" id="s-flower">
+  <p id="fmsg">Il reste une chose à cueillir.</p>
+  <button id="bud" aria-label="Cueillir la fleur">
+    <svg viewBox="0 0 100 100" width="150" height="150"><g fill="#f4a6b4" stroke="#7a1620" stroke-width="2"><circle cx="50" cy="26" r="16"/><circle cx="74" cy="44" r="16"/><circle cx="65" cy="72" r="16"/><circle cx="35" cy="72" r="16"/><circle cx="26" cy="44" r="16"/></g><circle cx="50" cy="50" r="12" fill="#f6d27a" stroke="#7a1620" stroke-width="2"/></svg>
+  </button>
+  <img class="res" id="fimg" src="assets/13.jpg" alt="" style="display:none">
+  <button class="btn hide" id="fNext">Dernière étape</button>
+</section>
+
+<section class="screen" id="s-puzzle">
+  <h1 id="ptitle">Remets l'image en place</h1>
+  <p id="pmsg">Touche deux cases pour les échanger</p>
+  <div id="grid"></div>
+  <button class="btn hide" id="pNext">Terminer</button>
+</section>
+
+<section class="screen" id="s-end">
+  <img id="endimg" class="res" src="assets/15.jpg" alt="">
+  <h1>Joyeux anniversaire Laya</h1>
+  <button class="btn ghost" id="replay">Tout revoir</button>
+</section>
+
+<canvas id="confetti"></canvas>
+<audio id="music" src="assets/happy-birthday.mp3" preload="auto" playsinline></audio>
+
+<script>
+const $=id=>document.getElementById(id);
+const COUPONS=[5,6,7,8,9,10].map(n=>'assets/'+String(n).padStart(2,'0')+'.jpg');
+const HOLD_MS=1600;
+
+/* preload */
+for(let i=1;i<=15;i++){new Image().src='assets/'+String(i).padStart(2,'0')+'.jpg'}
+
+let cur=null;
+function show(id){
+  const n=$(id),o=cur?$(cur):null;
+  if(o){o.classList.remove('vis');setTimeout(()=>o.classList.remove('on'),500)}
+  setTimeout(()=>{n.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('vis')))},o?520:0);
+  cur=id;
+}
+const later=(el,ms)=>setTimeout(()=>el.classList.remove('hide'),ms);
+
+/* 1. gate */
+(function(){
+  const sc=$('scan'),c=document.querySelector('#ring circle');
+  let t0=0,raf=0,done=false;
+  function loop(){
+    const p=Math.min((performance.now()-t0)/HOLD_MS,1);
+    c.style.strokeDashoffset=408*(1-p);
+    if(p>=1){success();return}
+    raf=requestAnimationFrame(loop);
+  }
+  function start(e){if(done)return;e.preventDefault();t0=performance.now();$('gmsg').innerHTML='Lecture…';raf=requestAnimationFrame(loop)}
+  function stop(){if(done)return;cancelAnimationFrame(raf);c.style.strokeDashoffset=408;$('gmsg').innerHTML='Trop court, recommence'}
+  function success(){
+    done=true;sc.classList.add('ok');$('gmsg').textContent='C\'est bien toi.';
+    if(navigator.vibrate)navigator.vibrate(40);
+    setTimeout(()=>show('s-env'),900);
+  }
+  sc.addEventListener('touchstart',start,{passive:false});
+  sc.addEventListener('touchend',stop);sc.addEventListener('touchcancel',stop);
+  sc.addEventListener('mousedown',start);sc.addEventListener('mouseup',stop);sc.addEventListener('mouseleave',stop);
+  sc.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+
+/* 2. envelope + music (tap = user gesture, needed on iOS) */
+let opened=false;
+$('s-env').addEventListener('click',()=>{
+  if(opened)return;opened=true;
+  const m=$('music');m.currentTime=0;m.play().catch(()=>{});
+  $('envmsg').innerHTML='&nbsp;';
+  setTimeout(()=>{$('env').src='assets/02.jpg';$('env').classList.add('open');$('env').style.animation=''},350);
+  setTimeout(()=>{show('s-card');later($('cardNext'),4500);burst()},1900);
+});
+$('cardNext').onclick=()=>{$('music').pause();show('s-ticket')};
+
+/* 3. tickets */
+let last=-1,busy=false;
+function draw(){
+  if(busy)return;busy=true;
+  let k;do{k=Math.floor(Math.random()*COUPONS.length)}while(k===last);last=k;
+  const b=$('blank'),c=$('coupon');
+  c.classList.remove('in');b.style.transform='translateY(-30px) rotate(-6deg)';b.style.opacity='0';
+  setTimeout(()=>{c.src=COUPONS[k];c.classList.add('in');$('trow').classList.remove('hide');busy=false},420);
+}
+$('blank').parentElement.addEventListener('click',()=>{if($('blank').style.opacity!=='0')draw()});
+$('again').onclick=()=>{
+  const b=$('blank'),c=$('coupon');
+  c.classList.remove('in');setTimeout(()=>{b.style.transform='';b.style.opacity='1'},350);
+  $('trow').classList.add('hide');
+};
+$('tNext').onclick=()=>show('s-cute');
+
+/* 4. cuteness meter */
+(function(){
+  const btn=$('mbtn'),fill=$('fill'),meter=$('meter');
+  let t0=0,raf=0,fin=false;const DUR=2600;
+  const msgs=[[0,'Analyse…'],[.35,'Niveau élevé'],[.7,'Anormalement élevé'],[1,'Hors échelle']];
+  function loop(){
+    const p=Math.min((performance.now()-t0)/DUR,1);
+    fill.style.width=(p*100)+'%';
+    $('cmsg').textContent=msgs.filter(m=>p>=m[0]).pop()[1];
+    if(p>.7)meter.classList.add('shake');
+    if(p>=1){finish();return}
+    raf=requestAnimationFrame(loop);
+  }
+  function start(e){if(fin)return;e.preventDefault();btn.classList.add('held');t0=performance.now();raf=requestAnimationFrame(loop)}
+  function stop(){if(fin)return;btn.classList.remove('held');cancelAnimationFrame(raf);meter.classList.remove('shake');fill.style.width='0';$('cmsg').textContent='Ne lâche pas'}
+  function finish(){
+    fin=true;meter.classList.remove('shake');
+    $('cplay').style.display='none';$('ctitle').textContent='Résultat';
+    const r1=$('r1');r1.src='assets/11.jpg';r1.style.display='block';
+    setTimeout(()=>{r1.style.display='none';const r2=$('r2');r2.src='assets/12.jpg';r2.style.display='block';later($('cNext'),600)},2600);
+  }
+  btn.addEventListener('touchstart',start,{passive:false});btn.addEventListener('touchend',stop);btn.addEventListener('touchcancel',stop);
+  btn.addEventListener('mousedown',start);btn.addEventListener('mouseup',stop);btn.addEventListener('mouseleave',stop);
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+$('cNext').onclick=()=>show('s-flower');
+
+/* 5. flower */
+$('bud').onclick=()=>{
+  $('bud').style.display='none';$('fmsg').style.display='none';
+  $('fimg').style.display='block';later($('fNext'),1200);
+};
+$('fNext').onclick=()=>{show('s-puzzle');initPuzzle()};
+
+/* 6. puzzle: tap two tiles to swap */
+function initPuzzle(){
+  const g=$('grid');g.innerHTML='';g.classList.remove('done');
+  let order=[0,1,2,3,4,5,6,7,8];
+  do{for(let i=8;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
+  while(order.some((v,i)=>v===i));
+  let sel=null;
+  function paint(){
+    g.innerHTML='';
+    order.forEach((v,pos)=>{
+      const d=document.createElement('div');d.className='tile'+(sel===pos?' sel':'');
+      d.style.backgroundPosition=((v%3)*50)+'% '+(Math.floor(v/3)*50)+'%';
+      d.onclick=()=>tap(pos);g.appendChild(d);
+    });
+  }
+  function tap(pos){
+    if(sel===null){sel=pos}
+    else if(sel===pos){sel=null}
+    else{[order[sel],order[pos]]=[order[pos],order[sel]];sel=null}
+    paint();
+    if(order.every((v,i)=>v===i)){
+      g.classList.add('done');g.querySelectorAll('.tile').forEach(t=>t.onclick=null);
+      $('ptitle').textContent='Voilà';$('pmsg').textContent='';later($('pNext'),800);
+    }
+  }
+  paint();
+}
+$('pNext').onclick=()=>{show('s-end');setTimeout(burst,700)};
+$('replay').onclick=()=>location.reload();
+
+/* confetti */
+function burst(){
+  const cv=$('confetti'),x=cv.getContext('2d'),W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio;
+  const cols=['#7a1620','#f4a6b4','#f6d27a','#9ec9e2','#b9a3e3'];
+  const ps=Array.from({length:90},()=>({x:Math.random()*W,y:-Math.random()*H*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:6+Math.random()*8,c:cols[Math.random()*5|0],r:Math.random()*6}));
+  let f=0;(function a(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<200)requestAnimationFrame(a);else x.clearRect(0,0,W,H)})();
+}
+
+show('s-gate');
+</script>
+</body>
+</html>

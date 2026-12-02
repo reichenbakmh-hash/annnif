@@ -11,9 +11,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;overscroll-behavior:none;touch-action:manipulation}
 body{overflow:hidden;-webkit-user-select:none;user-select:none}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(var(--sat) + 16px) 20px calc(var(--sab) + 16px);text-align:center;opacity:0;transition:opacity .5s}
+.screen{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(var(--sat) + 16px) 20px calc(var(--sab) + 16px);text-align:center;opacity:0;transition:opacity .5s}
 .screen.on{display:flex}.screen.vis{opacity:1}
 img{display:block;max-width:100%;pointer-events:none}
+#env,#blank,#coupon,#r1,#fimg,#gimg,#endimg{mix-blend-mode:multiply}
 h1{font-size:1.5rem;margin:0;font-weight:700}
 p{margin:0;opacity:.7;font-size:.95rem;line-height:1.4}
 .btn{appearance:none;border:2px solid var(--red);background:var(--red);color:#fff;font:inherit;font-weight:600;padding:13px 28px;border-radius:999px}
@@ -52,7 +53,7 @@ p{margin:0;opacity:.7;font-size:.95rem;line-height:1.4}
 #bud{width:150px;height:150px;border:0;background:none;padding:0;animation:float 2.2s ease-in-out infinite}
 /* puzzle */
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(88vw,380px);aspect-ratio:1;background:var(--ink);padding:3px;border-radius:10px}
-.tile{background-image:url(assets/14.jpg);background-size:300% 300%;border-radius:4px;touch-action:manipulation}
+.tile{background-image:url(assets/puzzle.jpg);background-size:300% 300%;border-radius:4px;touch-action:manipulation}
 .tile.sel{outline:4px solid var(--red);outline-offset:-4px;filter:brightness(.9)}
 #grid.done{gap:0;padding:0}#grid.done .tile{border-radius:0}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
@@ -90,13 +91,59 @@ p{margin:0;opacity:.7;font-size:.95rem;line-height:1.4}
 .lbg{position:absolute;inset:0;background-size:cover;background-position:center bottom;opacity:0;transition:opacity 1.6s}
 .lbg.on{opacity:1}
 #lscroll{position:relative;z-index:2;width:100%;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 28px) 18px calc(var(--sab) + 28px);display:flex;flex-direction:column;align-items:center}
-#lcard{max-width:440px;margin:auto;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:18px;padding:24px 22px;text-align:left;line-height:1.6;font-size:1.02rem}
+#lcard{max-width:440px;margin:6vh auto 0;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:18px;padding:24px 22px;text-align:left;line-height:1.6;font-size:1.02rem}
 #lcard p{opacity:1;font-size:inherit;margin:0 0 14px}
 #lcard .sig{font-weight:700;margin:0}
-#lend{margin-top:18px}
+#lend{margin:18px 0 24px;position:relative}
+
+/* warn / toast / video / gift */
+#s-warn h1{font-size:1.15rem;line-height:1.35;max-width:380px;font-weight:600}
+#s-warn .tag{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--red);font-weight:700}
+#wopts{display:flex;flex-direction:column;gap:10px;width:min(90vw,380px)}
+#wno.run{position:fixed;z-index:5;transition:left .25s,top .25s}
+#wmsg{min-height:2.6em;color:var(--red);font-weight:600;font-size:.9rem}
+#toast{position:fixed;left:50%;top:calc(var(--sat) + 10px);transform:translate(-50%,-140%);width:min(92vw,380px);z-index:20;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:18px;box-shadow:0 8px 28px rgba(58,20,24,.22);padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;transition:transform .5s cubic-bezier(.2,.9,.3,1.1)}
+#toast.in{transform:translate(-50%,0)}
+#toast svg{flex:none;width:34px;height:34px;padding:7px;border-radius:9px;background:var(--red);stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#toast b{display:block;font-size:.9rem}#toast span{font-size:.82rem;opacity:.7}
+.vid{width:min(92vw,520px);max-height:62dvh;border-radius:14px;background:#000;box-shadow:0 10px 30px rgba(58,20,24,.15)}
+.vwrap{position:relative;display:grid;place-items:center}
+.vplay{position:absolute}
+#gbtn{width:150px;height:150px;border:0;background:none;padding:0;animation:float 2.2s ease-in-out infinite}
 </style>
 </head>
 <body>
+
+
+<section class="screen" id="s-warn">
+  <p class="tag">Avertissement</p>
+  <h1>Contenu potentiellement gênant. L'auteur décline toute responsabilité en cas de fou rire ou de perte de respect à son égard.</h1>
+  <div id="wopts">
+    <button class="btn" id="wyes">Oui, je prends le risque</button>
+    <button class="btn ghost" id="wno">Non, je ne suis pas payée pour ça</button>
+  </div>
+  <p id="wmsg">&nbsp;</p>
+</section>
+
+<section class="screen" id="s-vid1">
+  <div class="vwrap"><video class="vid" id="v1" src="assets/intro.mp4" playsinline webkit-playsinline preload="auto"></video><button class="btn vplay hide" id="v1play">Lecture</button></div>
+  <button class="btn hide" id="v1next">Suite</button>
+</section>
+
+<section class="screen" id="s-gift">
+  <p id="gmsg2">Un cadeau t'attend.</p>
+  <button id="gbtn" aria-label="Ouvrir le cadeau">
+    <svg viewBox="0 0 100 100" width="150" height="150"><rect x="14" y="40" width="72" height="48" rx="4" fill="#f4a6b4" stroke="#7a1620" stroke-width="2.5"/><rect x="10" y="30" width="80" height="16" rx="4" fill="#f6c3cc" stroke="#7a1620" stroke-width="2.5"/><rect x="45" y="30" width="10" height="58" fill="#7a1620"/><path d="M50 30c-14-18-28-6-16 0zM50 30c14-18 28-6 16 0z" fill="none" stroke="#7a1620" stroke-width="2.5"/></svg>
+  </button>
+  <img class="res" id="gimg" src="assets/gift.jpg" alt="" style="display:none">
+  <button class="btn hide" id="gNext">Suite</button>
+</section>
+
+<section class="screen" id="s-vid2">
+  <div class="vwrap"><video class="vid" id="v2" src="assets/end.mp4" playsinline webkit-playsinline preload="auto"></video><button class="btn vplay hide" id="v2play">Lecture</button></div>
+</section>
+
+<div id="toast" role="status"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><div><b>Active le son</b><span>Monte le volume de ton téléphone</span></div></div>
 
 <section class="screen" id="s-gate">
   <h1>Salut, c'est bien Laya ?</h1>
@@ -187,8 +234,8 @@ p{margin:0;opacity:.7;font-size:.95rem;line-height:1.4}
       <p>Je te souhaite des éclats de rire sincères, des accomplissements dont tu seras fière, des surprises qui ne nécessitent aucun dépannage et des moments où tu n'auras pas besoin de douter de la belle personne que tu es.</p>
       <p>Certaines personnes méritent qu'on prenne un peu de temps pour leur faire sourire. Aujourd'hui, tu en fais partie.</p>
       <p class="sig">Joyeux anniversaire, Laya</p>
-      <div style="text-align:center"><button class="btn hide" id="lend">J'ai fini de lire</button></div>
     </div>
+    <button class="btn hide" id="lend">J'ai fini de lire</button>
   </div>
 </section>
 
@@ -199,7 +246,7 @@ p{margin:0;opacity:.7;font-size:.95rem;line-height:1.4}
 </section>
 
 <canvas id="confetti"></canvas>
-<audio id="music" src="assets/happy-birthday.mp3" preload="auto" playsinline></audio>
+<audio id="music" src="assets/happy-birthday.m4a" preload="auto" playsinline></audio>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -216,6 +263,9 @@ function show(id){
   setTimeout(()=>{n.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('vis')))},o?520:0);
   cur=id;
   if(id==='s-letter')setTimeout(startLetter,600);
+  if(id==='s-env')setTimeout(()=>toast(4200),900);
+  if(id==='s-vid1')setTimeout(()=>{playVid('v1','v1play',()=>{$('v1next').classList.remove('hide')});later($('v1next'),4000)},700);
+  if(id==='s-vid2')setTimeout(()=>playVid('v2','v2play',()=>{go('s-end',700);setTimeout(burst,2400)}),700);
 }
 const later=(el,ms)=>setTimeout(()=>el.classList.remove('hide'),ms);
 
@@ -251,7 +301,7 @@ $('s-env').addEventListener('click',()=>{
   setTimeout(()=>{$('env').src='assets/02.jpg';$('env').classList.add('open');$('env').style.animation=''},350);
   setTimeout(()=>{show('s-card');later($('cardNext'),4500);burst()},1900);
 });
-$('cardNext').onclick=()=>{$('music').pause();go('s-ticket',900)};
+$('cardNext').onclick=()=>{$('music').pause();go('s-vid1',900)};
 
 /* 3. tickets */
 let last=-1,busy=false;
@@ -331,7 +381,7 @@ function initPuzzle(){
   }
   paint();
 }
-$('pNext').onclick=()=>{sI=0;surveyShow();go('s-survey',1100)};
+$('pNext').onclick=()=>go('s-gift',900);
 $('replay').onclick=()=>location.reload();
 
 
@@ -419,7 +469,48 @@ function startLetter(){
   lbgTimer=setInterval(()=>{bgs[k].classList.remove('on');k=(k+1)%bgs.length;bgs[k].classList.add('on')},4500);
   later($('lend'),9000);
 }
-$('lend').onclick=()=>{clearInterval(lbgTimer);go('s-end',1000);setTimeout(burst,2300)};
+$('lend').onclick=()=>{clearInterval(lbgTimer);go('s-vid2',900)};
+
+
+/* warning screen, runaway "Non" */
+(function(){
+  const no=$('wno');let tries=0,gone=false;
+  function flee(e){
+    if(gone)return;e.preventDefault();tries++;
+    if(tries>5){gone=true;no.style.display='none';$('wmsg').textContent='Option « Non » indisponible pour des raisons budgétaires.';return}
+    const r=no.getBoundingClientRect();
+    if(!no.classList.contains('run')){no.style.width=r.width+'px';no.classList.add('run')}
+    const W=innerWidth-r.width-16,H=innerHeight-r.height-80;
+    no.style.left=(8+Math.random()*Math.max(W,0))+'px';no.style.top=(60+Math.random()*H)+'px';
+    $('wmsg').textContent=['Le bouton Non est timide.','Il est parti.','Il revient peut-être.','Il n\'a pas l\'air d\'accord.','Dernier avertissement.'][tries-1]||'';
+  }
+  no.addEventListener('touchstart',flee,{passive:false});no.addEventListener('mouseenter',flee);no.addEventListener('click',flee);
+  $('wyes').onclick=()=>{
+    /* unlock audio + videos on iOS inside a real tap */
+    ['music','v1','v2'].forEach(id=>{const m=$(id);const p=m.play();if(p&&p.then)p.then(()=>{m.pause();m.currentTime=0}).catch(()=>{})});
+    go('s-gate',800);
+  };
+})();
+
+/* toast: sound reminder during knock knock */
+let toastT=null;
+function toast(ms){const t=$('toast');t.classList.add('in');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('in'),ms||3800)}
+
+/* videos */
+function playVid(id,playBtn,onEnd){
+  const v=$(id),pb=$(playBtn);v.currentTime=0;v.onended=onEnd;
+  const p=v.play();
+  if(p&&p.catch)p.catch(()=>{pb.classList.remove('hide');pb.onclick=()=>{pb.classList.add('hide');v.play()}});
+}
+function afterVid1(){later($('v1next'),0)}
+$('v1next').onclick=()=>go('s-ticket',900);
+
+/* gift */
+$('gbtn').onclick=()=>{
+  $('gbtn').style.display='none';$('gmsg2').style.display='none';
+  $('gimg').style.display='block';later($('gNext'),1200);
+};
+$('gNext').onclick=()=>{sI=0;surveyShow();go('s-survey',1100)};
 
 /* confetti */
 function burst(){
@@ -429,7 +520,7 @@ function burst(){
   let f=0;(function a(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++f<200)requestAnimationFrame(a);else x.clearRect(0,0,W,H)})();
 }
 
-show('s-gate');
+show('s-warn');
 </script>
 </body>
 </html>
